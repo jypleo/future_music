@@ -4,12 +4,15 @@ import 'dart:typed_data';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mygo_music_mobile/app/providers.dart';
 import 'package:mygo_music_mobile/core/models/music.dart';
 import 'package:mygo_music_mobile/core/models/audio_quality.dart';
 import 'package:mygo_music_mobile/core/models/radio.dart';
 import 'package:mygo_music_mobile/core/network/netease_repository.dart';
 import 'package:mygo_music_mobile/core/storage/session_store.dart';
+import 'package:mygo_music_mobile/features/library/library_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pointycastle/export.dart';
 
@@ -979,6 +982,166 @@ void main() {
     expect(result[2].creatorId, '99');
   });
 
+  // Playlist pages preserve the tracks order and only fetch detail for IDs missing from tracks.
+  test(
+    'playlist pages follow tracks and append missing IDs in order',
+    () async {
+      final ids = [for (var id = 102; id >= 2; id--) id];
+      final repository = _repository(
+        _SessionStore(),
+        _Adapter((request) {
+          if (request.uri.path == '/api/v6/playlist/detail') {
+            return _body({
+              'playlist': {
+                'id': 42,
+                'trackCount': 99,
+                'tracks': [
+                  for (final id in ids) {'id': id, 'name': 'Track $id'},
+                ],
+                'trackIds': [
+                  {'id': 1},
+                  for (final id in ids.reversed) {'id': id},
+                  {'id': 103},
+                ],
+              },
+            });
+          }
+          expect(request.uri.path, '/eapi/v3/song/detail');
+          expect(_eapiPayload(request)['c'], '[{"id":1},{"id":103}]');
+          return _body({
+            'songs': [
+              {'id': 103, 'name': 'Last'},
+              {'id': 1, 'name': 'First extra'},
+            ],
+          });
+        }),
+      );
+      final first = await repository.playlist('42');
+      final second = await repository.playlist('42', offset: 100);
+      final pastEnd = await repository.playlist('42', offset: 200);
+      expect(first.total, 103);
+      expect(second.total, 103);
+      expect(
+        first.songs.map((song) => song.id),
+        ids.take(100).map((id) => '$id'),
+      );
+      expect(second.songs.map((song) => song.id), ['2', '1', '103']);
+      expect(second.songs.first.name, 'Track 2');
+      expect(pastEnd.songs, isEmpty);
+    },
+  );
+
+  // The NetEase liked library uses the owned playlist's WEAPI tracks in order across the first and subsequent pages.
+  test('liked library keeps the owned playlist WEAPI order', () async {
+    final session = _SessionStore()
+      ..value = jsonEncode({'MUSIC_U': 'fake-session', '__csrf': 'fake-csrf'});
+    final ids = [for (var id = 101; id > 0; id--) id];
+    var detailRequests = 0;
+    var writes = 0;
+    final repository = _repository(
+      session,
+      _Adapter((request) {
+        if (request.uri.path == '/api/user/playlist') {
+          expect(request.queryParameters['uid'], '42');
+          return _body({
+            'playlist': [
+              {
+                'id': 7,
+                'specialType': 5,
+                'subscribed': true,
+                'creator': {'userId': 43},
+              },
+              {
+                'id': 8,
+                'specialType': 5,
+                'creator': {'userId': 42},
+              },
+            ],
+          });
+        }
+        if (request.uri.path == '/eapi/radio/like') {
+          expect(_eapiPayload(request)['trackId'], '102');
+          writes++;
+          return _body({'code': 200});
+        }
+        if (request.uri.path == '/eapi/v3/song/detail') {
+          expect(_eapiPayload(request)['c'], '[{"id":102}]');
+          return _body({
+            'songs': [
+              {'id': 102, 'name': 'New favorite'},
+            ],
+          });
+        }
+        expect(request.uri.path, '/weapi/v6/playlist/detail');
+        expect(request.method, 'POST');
+        expect(request.queryParameters['csrf_token'], 'fake-csrf');
+        expect(request.data, contains('encSecKey'));
+        detailRequests++;
+        return _body({
+          'playlist': {
+            'id': 8,
+            'specialType': 5,
+            'trackCount': 99,
+            'tracks': [
+              for (final id in ids) {'id': id, 'name': 'Track $id'},
+            ],
+            'trackIds': [
+              for (final id in ids.reversed) {'id': id},
+            ],
+          },
+        });
+      }),
+    );
+    await repository.initialize();
+    final container = ProviderContainer(
+      overrides: [
+        libraryRepositoryProvider.overrideWithValue(repository),
+        accountProvider.overrideWith(
+          (_) async => const Profile('42', 'Listener', null),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(likedLibraryProvider, (_, _) {});
+    final first = await container.read(likedLibraryProvider.future);
+    expect(first.total, ids.length);
+    expect(first.hasMore, isTrue);
+    expect(
+      first.songs.map((song) => song.id),
+      ids.take(100).map((id) => '$id'),
+    );
+    await container.read(likedLibraryProvider.notifier).loadMore();
+    final all = container.read(likedLibraryProvider).requireValue;
+    expect(all.songs.map((song) => song.id), ids.map((id) => '$id'));
+    expect(all.songs.last.name, 'Track 1');
+    expect(all.hasMore, isFalse);
+    await container.read(likedSongsProvider.notifier).toggle('102');
+    final updated = await container.read(likedLibraryProvider.future);
+    expect(updated.songs.map((song) => song.id), [
+      '102',
+      ...ids.take(99).map((id) => '$id'),
+    ]);
+    expect(writes, 1);
+    expect(detailRequests, 1);
+  });
+
+  // A subscribed liked playlist cannot stand in for the account's own favorites.
+  test('liked songs stay empty when no owned liked playlist exists', () async {
+    final repository = _repository(
+      _SessionStore()..value = jsonEncode({'MUSIC_U': 'fake-session'}),
+      _Adapter((request) {
+        expect(request.uri.path, '/api/user/playlist');
+        return _body({
+          'playlist': [
+            {'id': 7, 'specialType': 5, 'subscribed': true},
+          ],
+        });
+      }),
+    );
+    await repository.initialize();
+    expect(await repository.likedSongIds('42'), isEmpty);
+  });
+
   // Batched song metadata must preserve requested order and duplicate identities, omit unavailable rows, and avoid network calls for invalid/empty batches.
   test(
     'song details preserve input order despite unordered and missing API rows',
@@ -1214,12 +1377,14 @@ void main() {
           expect(cookie, isNot(contains('MUSIC_A=')));
           return _body({
             'code': 200,
-            'ids': [1],
+            'songs': [
+              {'id': 1},
+            ],
           });
         }),
       );
       await repository.initialize();
-      expect(await repository.likedSongIds('fake-user'), {'1'});
+      expect((await repository.songDetails(['1'])).single.id, '1');
     },
   );
 
@@ -1595,19 +1760,22 @@ void main() {
           expect(cookie, contains('MUSIC_U=rotated-music-u'));
           return _body({
             'code': 200,
-            'ids': [101, 202],
+            'songs': [
+              {'id': 101},
+              {'id': 202},
+            ],
           });
         }),
     )..onPlaybackScopeChanged = (_) => scopeChanges++;
     await repository.initialize();
     final beforeScope = repository.playbackScope;
-    final first = repository.likedSongIds('u1');
-    final second = repository.likedSongIds('u1');
+    final first = repository.songDetails(['101', '202']);
+    final second = repository.songDetails(['101', '202']);
     await refreshStarted.future;
     refreshGate.complete();
     final results = await Future.wait([first, second]);
-    expect(results[0], {'101', '202'});
-    expect(results[1], {'101', '202'});
+    expect(results[0].map((song) => song.id), ['101', '202']);
+    expect(results[1].map((song) => song.id), ['101', '202']);
     expect(refreshCalls, 1);
     expect(repository.playbackScope, beforeScope);
     expect(scopeChanges, 0);
@@ -1693,7 +1861,7 @@ void main() {
         }),
     );
     await repository.initialize();
-    final call = repository.likedSongIds('u1');
+    final call = repository.songDetails(['101', '202']);
     final failed = expectLater(call, throwsA(isA<MusicFailure>()));
     await refreshStarted.future;
     await repository.logout();

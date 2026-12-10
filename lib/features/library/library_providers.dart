@@ -56,7 +56,7 @@ final likedLibraryProvider =
       LikedLibraryState
     >(
       LikedLibraryController.new,
-      dependencies: [likedSongsProvider, libraryRepositoryProvider],
+      dependencies: [likedSongsProvider],
       retry: (_, _) => null,
     );
 
@@ -71,10 +71,11 @@ class LikedLibraryController extends AsyncNotifier<LikedLibraryState> {
     if (!ref.mounted || generation != _generation) {
       throw const MusicFailure('会话已更改，请重新操作');
     }
-    final repository = ref.watch(libraryRepositoryProvider);
     final songs = ids.isEmpty
         ? <Song>[]
-        : await repository.songDetails(ids.take(100).toList());
+        : await ref
+              .read(likedSongsProvider.notifier)
+              .songDetails(ids.take(100).toList());
     if (generation == _generation && ref.mounted) _ids = ids;
     return LikedLibraryState(
       songs: songs,
@@ -102,7 +103,9 @@ class LikedLibraryController extends AsyncNotifier<LikedLibraryState> {
     );
     try {
       final ids = _ids.skip(previous.offset).take(100).toList();
-      final songs = await ref.read(libraryRepositoryProvider).songDetails(ids);
+      final songs = await ref
+          .read(likedSongsProvider.notifier)
+          .songDetails(ids);
       if (!ref.mounted || generation != _generation) return;
       state = AsyncData(
         LikedLibraryState(

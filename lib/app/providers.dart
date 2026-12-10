@@ -117,16 +117,51 @@ class _LikeIntent {
 
 class LikedSongsController extends AsyncNotifier<Set<String>> {
   final _pending = <String, _LikeIntent>{};
+  Map<String, Song> _playlistSongs = const {};
   int _scope = 0;
   @override
   Future<Set<String>> build() async {
-    _scope++;
+    final scope = ++_scope;
     _pending.clear();
+    _playlistSongs = const {};
     ref.onDispose(() => _scope++);
     final profile = await ref.watch(accountProvider.future);
     if (profile == null) return <String>{};
-    if (!ref.mounted) throw const MusicFailure('会话已更改，请重新操作');
-    return ref.watch(libraryRepositoryProvider).likedSongIds(profile.id);
+    _checkScope(scope);
+    final repository = ref.watch(libraryRepositoryProvider);
+    if (repository is NeteaseRepository) {
+      final liked = await repository.likedPlaylistSongs(profile.id);
+      _checkScope(scope);
+      _playlistSongs = liked.songs;
+      return liked.ids;
+    }
+    final ids = await repository.likedSongIds(profile.id);
+    _checkScope(scope);
+    return ids;
+  }
+
+  void _checkScope(int scope) {
+    if (!ref.mounted || scope != _scope) {
+      throw const MusicFailure('会话已更改，请重新操作');
+    }
+  }
+
+  Future<List<Song>> songDetails(List<String> ids) async {
+    final scope = _scope;
+    final tracks = _playlistSongs;
+    final repository = ref.read(libraryRepositoryProvider);
+    if (tracks.isEmpty) {
+      final details = await repository.songDetails(ids);
+      _checkScope(scope);
+      return details;
+    }
+    final missingIds = ids.where((id) => !tracks.containsKey(id)).toList();
+    final details = missingIds.isEmpty
+        ? const <Song>[]
+        : await repository.songDetails(missingIds);
+    _checkScope(scope);
+    final byId = {for (final song in details) song.id: song};
+    return [for (final id in ids) ?(tracks[id] ?? byId[id])];
   }
 
   // 新喜欢的歌曲插入集合最前面；回滚已存在的喜欢状态时恢复原相对位置。

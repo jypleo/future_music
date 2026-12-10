@@ -24,7 +24,7 @@ GET/POST 标记对应 Go 当前实现；“EAPI”指经过 `eapiPost` 的 POST�
 | 当前账号 | Account | `/api/nuser/account/get` · GET | M2 |
 | 退出 | Logout | `/api/logout` · POST | M2 |
 | 个人歌单 | UserPlaylists | `/api/user/playlist` · GET | M3 |
-| 喜欢 ID | LikedIDs | `/api/song/like/get` · EAPI | M3 |
+| 喜欢歌单曲目 | PlaylistDetail | `/weapi/v6/playlist/detail` · POST | M3 |
 | 喜欢操作 | Like | `/api/radio/like` · EAPI | M3 |
 | 游客歌单 | FeaturedPlaylists | `/api/personalized/playlist` · GET | M2 |
 | 推荐歌单 | RecommendedPlaylists | `/api/v1/discovery/recommend/resource` · GET | M3 |
