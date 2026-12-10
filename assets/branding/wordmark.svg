@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="45 400 422 65">
+  <defs>
+    <!-- 深色未来感背景渐变 -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b0d19" />
+      <stop offset="50%" stop-color="#06070c" />
+      <stop offset="100%" stop-color="#020305" />
+    </linearGradient>
+
+    <!-- 主体霓虹霓虹彩虹/霓虹青紫色渐变 -->
+    <linearGradient id="neonGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00f2fe" />
+      <stop offset="45%" stop-color="#4facfe" />
+      <stop offset="75%" stop-color="#7f00ff" />
+      <stop offset="100%" stop-color="#ff007f" />
+    </linearGradient>
+
+    <!-- 动态高光渐变 -->
+    <linearGradient id="glowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f2fe" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="#ff007f" stop-opacity="0.8" />
+    </linearGradient>
+
+    <!-- 发光滤镜 -->
+    <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="12" result="blur1" />
+      <feGaussianBlur stdDeviation="24" result="blur2" />
+      <feMerge>
+        <feMergeNode in="blur2" />
+        <feMergeNode in="blur1" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <!-- 微弱背景光晕 -->
+    <radialGradient id="ambientGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#7f00ff" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#7f00ff" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <text x="256" y="440" font-family="-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, &#39;Helvetica Neue&#39;, Arial, sans-serif" font-weight="800" font-size="38" fill="#ffffff" letter-spacing="2" text-anchor="middle" opacity="0.95">
+    Future<tspan fill="url(#neonGrad)">Music</tspan>
+  </text>
+</svg>

@@ -1,0 +1,42 @@
+name: FutureMusic Flutter desktop
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PUB_HOSTED_URL: https://pub.flutter-io.cn
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze
+      - run: flutter test
+      - name: Package macOS
+        if: runner.os == 'macOS'
+        run: bash scripts/build_macos.sh
+      - name: Package Windows x64
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/build_windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FutureMusic-${{ runner.os }}
+          path: |
+            build/releases/*.zip
+            build/releases/*.sha256
+          if-no-files-found: error

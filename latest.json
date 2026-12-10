@@ -1,0 +1,30 @@
+{
+  "version": "1.1.4",
+  "buildNumber": 21,
+  "publishedAt": "2026-12-10T06:58:40Z",
+  "force": false,
+  "changelog": "1. 验证自动更新流程（v1.1.4 测试版）\n2. 包含 Android 应用内下载校验与直装、iOS 跳转下载能力",
+  "releaseUrl": "https://github.com/jypleo/future_music/releases/tag/v1.1.4",
+  "platforms": {
+    "android_arm64": {
+      "url": "https://github.com/jypleo/future_music/releases/download/v1.1.4/FutureMusic-1.1.4-21-arm64-v8a.apk",
+      "sha256": "c76e7d499a4a76107d6c034317d406f0f9a1d3b6b01313d87e50db8333859f44",
+      "size": 25445443
+    },
+    "android_tv_v7a": {
+      "url": "https://github.com/jypleo/future_music/releases/download/v1.1.4/FutureMusic-1.1.4-21-tv-armeabi-v7a.apk",
+      "sha256": "206e9d7c36dc6afc0347129655acfae563c5fd980fbb5ea2986a582f0b4f5c18",
+      "size": 23121653
+    },
+    "ios": {
+      "url": "https://github.com/jypleo/future_music/releases/download/v1.1.4/FutureMusic-1.1.4-21-unsigned.ipa",
+      "sha256": "00f86b9a07a00d7345036877059d4174767c71ec87116b8c74ed5822f682069c",
+      "size": 10938802
+    },
+    "macos": {
+      "url": "https://github.com/jypleo/future_music/releases/download/v1.1.4/FutureMusic-1.1.4-21-macos.zip",
+      "sha256": "c3a64d6c736ffff3b016e71fc1d12fb0e19f342656887742baf989e707e8b017",
+      "size": 24128893
+    }
+  }
+}

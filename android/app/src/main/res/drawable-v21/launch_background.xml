@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/brand_background" />
+    <item android:gravity="center" android:width="220dp" android:height="220dp">
+        <bitmap android:gravity="fill" android:src="@drawable/launch_mark" />
+    </item>
+    <item android:gravity="bottom|center_horizontal" android:width="200dp" android:height="31dp" android:bottom="60dp">
+        <bitmap android:gravity="fill" android:src="@drawable/launch_wordmark" />
+    </item>
+</layer-list>

@@ -1,0 +1,69 @@
+# Flutter files, once the application is initialized.
+.dart_tool/
+**/.dart_tool/
+.vscode/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+coverage/
+.idea/
+*.iml
+android/.gradle/
+android/local.properties
+android/key.properties
+android/app/*.jks
+android/app/*.keystore
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/ephemeral/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/Runner/GeneratedPluginRegistrant.*
+*.mobileprovision
+*.p12
+*.p8
+.env
+.env.*
+!.env.example
+.DS_Store
+temp
+
+# Application pubspec.lock must be committed after initialization.
+
+# Desktop generated toolchain and plugin files.
+macos/Flutter/ephemeral/
+macos/Pods/
+macos/.symlinks/
+macos/Flutter/GeneratedPluginRegistrant.swift
+windows/flutter/ephemeral/
+windows/flutter/generated_plugin_registrant.*
+windows/flutter/generated_plugins.cmake
+
+# Local platform build caches.
+android/.kotlin/
+android/build/
+android/app/build/
+**/xcuserdata/
+
+# Local music sources may contain provider credentials or restricted scripts.
+# Keep the placeholder so a clean checkout has a valid Flutter asset directory.
+/assets/music_sources/*
+!/assets/music_sources/.gitkeep
+
+# Private work notes, reference screenshots, logs and account exports.
+/.scratch/
+/docs/design/references/
+/docs/iterations/
+*.log
+/local_data/
+
+# Signing material and per-machine signing overrides.
+*.jks
+*.keystore
+*.key
+*.pem
+*.pfx
+*.cer
+*.certSigningRequest
+**/Signing.local.xcconfig

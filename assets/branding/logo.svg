@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <!-- 深色未来感背景渐变 -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b0d19" />
+      <stop offset="50%" stop-color="#06070c" />
+      <stop offset="100%" stop-color="#020305" />
+    </linearGradient>
+
+    <!-- 主体霓虹霓虹彩虹/霓虹青紫色渐变 -->
+    <linearGradient id="neonGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00f2fe" />
+      <stop offset="45%" stop-color="#4facfe" />
+      <stop offset="75%" stop-color="#7f00ff" />
+      <stop offset="100%" stop-color="#ff007f" />
+    </linearGradient>
+
+    <!-- 动态高光渐变 -->
+    <linearGradient id="glowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f2fe" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="#ff007f" stop-opacity="0.8" />
+    </linearGradient>
+
+    <!-- 发光滤镜 -->
+    <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="12" result="blur1" />
+      <feGaussianBlur stdDeviation="24" result="blur2" />
+      <feMerge>
+        <feMergeNode in="blur2" />
+        <feMergeNode in="blur1" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <!-- 微弱背景光晕 -->
+    <radialGradient id="ambientGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#7f00ff" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#7f00ff" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- 圆角App Icon背景 -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+  
+  <!-- 环境发光背景衬底 -->
+  <circle cx="256" cy="256" r="200" fill="url(#ambientGlow)" />
+
+  <!-- 整体图形组（居中偏移微调） -->
+  <g transform="translate(0, -10)">
+    
+    <!-- 外层发光效果层 -->
+    <g filter="url(#neonGlow)" opacity="0.95">
+      <!-- 声波线条 (F字母特征) -->
+      <path d="M 140 290 L 140 230 C 140 200, 160 185, 190 185 L 210 185" fill="none" stroke="url(#neonGrad)" stroke-width="22" stroke-linecap="round" />
+      
+      <path d="M 140 240 L 220 240" fill="none" stroke="url(#neonGrad)" stroke-width="22" stroke-linecap="round" />
+
+      <!-- 声波频段线条 -->
+      <path d="M 95 240 L 95 280" fill="none" stroke="url(#neonGrad)" stroke-width="16" stroke-linecap="round" />
+      <path d="M 60 250 L 60 270" fill="none" stroke="url(#neonGrad)" stroke-width="12" stroke-linecap="round" />
+
+      <!-- 音符与前向箭头/未来感结合体 (F & M 韵律结合) -->
+      <!-- 主音符符干与右侧快进箭头 -->
+      <path d="M 270 330 
+               L 270 175 
+               C 270 135, 310 115, 360 135 
+               L 410 155 
+               L 410 205 
+               L 360 185 
+               C 335 175, 320 185, 320 205 
+               L 320 330" fill="none" stroke="url(#neonGrad)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" />
+
+      <!-- 前进/未来感箭头结构 (融入音符顶部) -->
+      <path d="M 350 120 L 415 160 L 350 200" fill="none" stroke="url(#neonGrad)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+
+      <!-- 音符符头（实体渐变圆） -->
+      <circle cx="225" cy="330" r="42" fill="url(#neonGrad)" />
+      <circle cx="275" cy="330" r="42" fill="url(#neonGrad)" />
+    </g>
+
+    <!-- 前景清晰高光层 (无模糊，确保清晰度) -->
+    <g>
+      <path d="M 140 290 L 140 230 C 140 200, 160 185, 190 185 L 210 185" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.6" />
+      
+      <path d="M 270 330 L 270 175 C 270 135, 310 115, 360 135 L 410 155" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.7" />
+
+      <path d="M 350 120 L 415 160 L 350 200" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.8" />
+            
+      <!-- 极光闪烁点缀 -->
+      <circle cx="425" cy="120" r="5" fill="#ffffff" opacity="0.9" />
+      <circle cx="75" cy="200" r="3" fill="#00f2fe" opacity="0.8" />
+    </g>
+    
+  </g>
+
+  <!-- FutureMusic 品牌文本 -->
+  <text x="256" y="440" font-family="-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, &#39;Helvetica Neue&#39;, Arial, sans-serif" font-weight="800" font-size="38" fill="#ffffff" letter-spacing="2" text-anchor="middle" opacity="0.95">
+    Future<tspan fill="url(#neonGrad)">Music</tspan>
+  </text>
+</svg>
