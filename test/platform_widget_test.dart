@@ -37,6 +37,10 @@ class _PlatformFake extends NeteaseRepository {
   @override
   Future<Set<String>> likedSongIds(String id) async => {};
   @override
+  Future<({Set<String> ids, Map<String, Song> songs})> likedPlaylistSongs(
+    String userId,
+  ) async => (ids: await likedSongIds(userId), songs: const <String, Song>{});
+  @override
   Future<StreamSource> stream(
     String id, {
     AudioQuality quality = AudioQuality.exhigh,

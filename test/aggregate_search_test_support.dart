@@ -35,6 +35,10 @@ class AggregateRepository extends NeteaseRepository {
   @override
   Future<Set<String>> likedSongIds(String userId) async => {...likes};
   @override
+  Future<({Set<String> ids, Map<String, Song> songs})> likedPlaylistSongs(
+    String userId,
+  ) async => (ids: await likedSongIds(userId), songs: const <String, Song>{});
+  @override
   Future<void> setSongLiked(String songId, bool liked) async {
     calls.add('like:$songId:$liked');
     liked ? likes.add(songId) : likes.remove(songId);

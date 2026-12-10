@@ -1142,6 +1142,96 @@ void main() {
     expect(await repository.likedSongIds('42'), isEmpty);
   });
 
+  // 查找本人喜欢的歌单命中后应立即停止翻页，不再请求后续歌单分页。
+  test(
+    'liked playlist lookup stops paging once the owned playlist is found',
+    () async {
+      var playlistPages = 0;
+      final repository = _repository(
+        _SessionStore()
+          ..value = jsonEncode({
+            'MUSIC_U': 'fake-session',
+            '__csrf': 'fake-csrf',
+          }),
+        _Adapter((request) {
+          if (request.uri.path == '/api/user/playlist') {
+            playlistPages++;
+            expect(request.queryParameters['offset'], 0);
+            return _body({
+              'more': true,
+              'playlist': [
+                {
+                  'id': 8,
+                  'specialType': 5,
+                  'subscribed': false,
+                  'creator': {'userId': 42},
+                },
+              ],
+            });
+          }
+          expect(request.uri.path, '/weapi/v6/playlist/detail');
+          return _body({
+            'playlist': {
+              'id': 8,
+              'tracks': [
+                {'id': 11, 'name': 'Song 11'},
+              ],
+              'trackIds': [
+                {'id': 11},
+              ],
+            },
+          });
+        }),
+      );
+      await repository.initialize();
+      final liked = await repository.likedPlaylistSongs('42');
+      expect(playlistPages, 1);
+      expect(liked.ids, {'11'});
+      expect(liked.songs['11']?.name, 'Song 11');
+    },
+  );
+
+  // 歌单 tracks 与 trackIds 中的重复曲目 ID 应去重且保持首次出现的顺序。
+  test(
+    'playlist tracks deduplicate duplicate IDs across tracks and trackIds',
+    () async {
+      final repository = _repository(
+        _SessionStore(),
+        _Adapter((request) {
+          if (request.uri.path == '/api/v6/playlist/detail') {
+            return _body({
+              'playlist': {
+                'id': 42,
+                'tracks': [
+                  {'id': 10, 'name': 'First 10'},
+                  {'id': 10, 'name': 'Duplicate 10'},
+                ],
+                'trackIds': [
+                  {'id': 10},
+                  {'id': 20},
+                  {'id': 20},
+                  {'id': 30},
+                ],
+              },
+            });
+          }
+          expect(request.uri.path, '/eapi/v3/song/detail');
+          expect(_eapiPayload(request)['c'], '[{"id":20},{"id":30}]');
+          return _body({
+            'songs': [
+              {'id': 20, 'name': 'Track 20'},
+              {'id': 30, 'name': 'Track 30'},
+            ],
+          });
+        }),
+      );
+      final page = await repository.playlist('42');
+      expect(page.total, 3);
+      expect(page.songs.map((song) => song.id), ['10', '20', '30']);
+      expect(page.songs.first.name, 'First 10');
+    },
+  );
+
   // Batched song metadata must preserve requested order and duplicate identities, omit unavailable rows, and avoid network calls for invalid/empty batches.
   test(
     'song details preserve input order despite unordered and missing API rows',

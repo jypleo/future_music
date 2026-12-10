@@ -778,18 +778,21 @@ class NeteaseRepository
   }
 
   List<({String id, Json? track})> _playlistTracks(Json raw) {
-    final tracks = <({String id, Json? track})>[
-      if (raw['tracks'] case final List tracks)
-        for (final row in tracks.whereType<Json>())
-          if (catalogId(row['id']) case final id when id.isNotEmpty)
-            (id: id, track: row),
-    ];
-    final providedIds = tracks.map((entry) => entry.id).toSet();
-    // A partial tracks array still defines the order of the rows it contains.
+    final tracks = <({String id, Json? track})>[];
+    final seenIds = <String>{};
+    if (raw['tracks'] case final List rows) {
+      for (final row in rows.whereType<Json>()) {
+        final id = catalogId(row['id']);
+        if (id.isNotEmpty && seenIds.add(id)) {
+          tracks.add((id: id, track: row));
+        }
+      }
+    }
+    // 部分 tracks 数组仍决定已包含曲目的顺序，缺失的 ID 按 trackIds 顺序去重补齐。
     if (raw['trackIds'] case final List ids) {
       for (final row in ids.whereType<Json>()) {
         final id = catalogId(row['id']);
-        if (id.isNotEmpty && !providedIds.contains(id)) {
+        if (id.isNotEmpty && seenIds.add(id)) {
           tracks.add((id: id, track: null));
         }
       }
@@ -1310,20 +1313,38 @@ class NeteaseRepository
   Future<Set<String>> likedSongIds(String userId) async =>
       (await likedPlaylistSongs(userId)).ids;
 
+  // 按页查找当前账号拥有的喜欢歌单，命中后立即停止翻页。
+  Future<Playlist?> _ownedLikedPlaylist(String userId, int epoch) async {
+    final seenIds = <String>{};
+    for (var offset = 0; ; offset += 200) {
+      final body = await _call(
+        '/api/user/playlist',
+        query: {'uid': userId, 'limit': 200, 'offset': offset},
+      );
+      if (epoch != _epoch) throw const MusicFailure('会话已更改，请重新操作');
+      final rows = ((body['playlist'] ?? []) as List).cast<Json>();
+      final before = seenIds.length;
+      for (final row in rows) {
+        final item = decodePlaylist(row);
+        seenIds.add(item.id);
+        if (item.isLikedSongs &&
+            !item.subscribed &&
+            (item.creatorId.isEmpty || item.creatorId == userId)) {
+          return item;
+        }
+      }
+      if (body['more'] != true || rows.isEmpty || seenIds.length == before) {
+        return null;
+      }
+    }
+  }
+
   Future<({Set<String> ids, Map<String, Song> songs})> likedPlaylistSongs(
     String userId,
   ) async {
     final epoch = _epoch;
-    final playlists = await userPlaylists(userId);
+    final playlist = await _ownedLikedPlaylist(userId, epoch);
     if (epoch != _epoch) throw const MusicFailure('会话已更改，请重新操作');
-    final playlist = playlists
-        .where(
-          (playlist) =>
-              playlist.isLikedSongs &&
-              !playlist.subscribed &&
-              (playlist.creatorId.isEmpty || playlist.creatorId == userId),
-        )
-        .firstOrNull;
     if (playlist == null) {
       return (ids: <String>{}, songs: const <String, Song>{});
     }
