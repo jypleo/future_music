@@ -1,0 +1,30 @@
+{
+  "version": "1.1.3",
+  "buildNumber": 20,
+  "publishedAt": "2026-12-10T06:33:09Z",
+  "force": false,
+  "changelog": "1. 新增汽水音乐平台完整支持（推荐、歌单、搜索、歌词与二维码/Cookie 登录）\n2. 新增自动更新检测，支持国内加速下载与 Android 应用内直装\n3. 新增音源恢复与多平台播放隔离优化，修复歌单封面与播放稳定性问题",
+  "releaseUrl": "https://github.com/jypleo/future_music/releases/tag/v1.1.3",
+  "platforms": {
+    "android_arm64": {
+      "url": "https://github.com/jypleo/future_music/releases/download/v1.1.3/FutureMusic-1.1.3-20-arm64-v8a.apk",
+      "sha256": "66104aa28d7a249d60daca719f27ee2a02cabc6a12ddf15d4d4c5d244bb899aa",
+      "size": 25445443
+    },
+    "android_tv_v7a": {
+      "url": "https://github.com/jypleo/future_music/releases/download/v1.1.3/FutureMusic-1.1.3-20-tv-armeabi-v7a.apk",
+      "sha256": "59e245435828c8d91c31aeffdba8da77a125df3e8e0ef61eb9a2d5be81447db0",
+      "size": 23121653
+    },
+    "ios": {
+      "url": "https://github.com/jypleo/future_music/releases/download/v1.1.3/FutureMusic-1.1.3-20-unsigned.ipa",
+      "sha256": "e25b2c85822b8f6506001a16ae05f37af386bdc84c6627c4e16de20a5e61e445",
+      "size": 10938868
+    },
+    "macos": {
+      "url": "https://github.com/jypleo/future_music/releases/download/v1.1.3/FutureMusic-1.1.3-20-macos.zip",
+      "sha256": "54a6cc7904d990aab704b66983507701b0368e932fbebbc96520a918dce3ce69",
+      "size": 24128999
+    }
+  }
+}
