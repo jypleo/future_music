@@ -191,6 +191,7 @@ class NeteaseRepository
   static const _metaScopeSeed = '_scopeSeed';
   static const _metaRefreshedAt = '_refreshedAt';
   static const _refreshInterval = Duration(hours: 24);
+  static const _playlistDetailPath = '/api/v6/playlist/detail';
   static const _playbackPaths = {
     '/api/song/enhance/player/url',
     '/api/song/enhance/player/url/v1',
@@ -352,13 +353,14 @@ class NeteaseRepository
     try {
       late Response<dynamic> response;
       if (weapi) {
-        final payload = encryptWeapi({
-          ...?data,
-          'csrf_token': _cookies['__csrf'] ?? '',
-        });
+        final csrf = _cookies['__csrf'] ?? '';
+        final payload = encryptWeapi({...?data, 'csrf_token': csrf});
         headers['User-Agent'] = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 Edg/124.0.0.0';
         response = await _http.post<dynamic>(
           'https://music.163.com/weapi/${path.substring(5)}',
+          queryParameters: path == _playlistDetailPath
+              ? {'csrf_token': csrf}
+              : null,
           data: payload,
           options: Options(
             headers: headers,
@@ -742,47 +744,57 @@ class NeteaseRepository
 
   @override
   Future<PlaylistPage> playlist(String id, {int offset = 0}) async {
+    final epoch = _epoch;
+    final raw = await _playlistDetail(id);
+    final tracks = _playlistTracks(raw);
+    final page = tracks.skip(offset).take(100).toList();
+    if (epoch != _epoch) throw const MusicFailure('会话已更改，请重新操作');
+    final missing = await songDetails([
+      for (final entry in page)
+        if (entry.track == null) entry.id,
+    ]);
+    if (epoch != _epoch) throw const MusicFailure('会话已更改，请重新操作');
+    final byId = {for (final song in missing) song.id: song};
+    return PlaylistPage(decodePlaylist(raw), [
+      for (final entry in page)
+        if (entry.track case final track?)
+          decodeSong(track)
+        else
+          ?byId[entry.id],
+    ], total: tracks.length);
+  }
+
+  Future<Json> _playlistDetail(String id, {bool weapi = false}) async {
+    final parameters = {'id': id, 'n': 1000, 's': 0};
     final body = await _call(
-      '/api/v6/playlist/detail',
-      query: {'id': id, 'n': 1000, 's': 0},
+      _playlistDetailPath,
+      query: weapi ? null : parameters,
+      data: weapi ? parameters : null,
+      weapi: weapi,
     );
     final raw = body['playlist'];
     if (raw is! Json) throw const MusicFailure('歌单不存在或暂时无法访问');
-    final allIds = (raw['trackIds'] as List? ?? [])
-        .map((e) => '${e['id']}')
-        .toList();
-    final ids = allIds.skip(offset).take(100).toList();
-    List<Song> songs;
-    if (ids.isNotEmpty) {
-      final details = await _call(
-        '/api/v3/song/detail',
-        data: {
-          'c': jsonEncode(ids.map((id) => {'id': int.parse(id)}).toList()),
-        },
-      );
-      final rows = ((details['songs'] ?? []) as List).cast<Json>().map(
-        decodeSong,
-      );
-      final indexed = {for (final song in rows) song.id: song};
-      songs = [
-        for (final id in ids)
-          if (indexed[id] != null) indexed[id]!,
-      ];
-    } else {
-      songs = ((raw['tracks'] ?? []) as List)
-          .cast<Json>()
-          .map(decodeSong)
-          .skip(offset)
-          .take(100)
-          .toList();
+    return raw;
+  }
+
+  List<({String id, Json? track})> _playlistTracks(Json raw) {
+    final tracks = <({String id, Json? track})>[
+      if (raw['tracks'] case final List tracks)
+        for (final row in tracks.whereType<Json>())
+          if (catalogId(row['id']) case final id when id.isNotEmpty)
+            (id: id, track: row),
+    ];
+    final providedIds = tracks.map((entry) => entry.id).toSet();
+    // A partial tracks array still defines the order of the rows it contains.
+    if (raw['trackIds'] case final List ids) {
+      for (final row in ids.whereType<Json>()) {
+        final id = catalogId(row['id']);
+        if (id.isNotEmpty && !providedIds.contains(id)) {
+          tracks.add((id: id, track: null));
+        }
+      }
     }
-    return PlaylistPage(
-      decodePlaylist(raw),
-      songs,
-      total: allIds.isEmpty
-          ? (raw['trackCount'] as num?)?.toInt() ?? songs.length
-          : allIds.length,
-    );
+    return tracks;
   }
 
   @override
@@ -1295,9 +1307,41 @@ class NeteaseRepository
   }
 
   @override
-  Future<Set<String>> likedSongIds(String userId) async {
-    final body = await _call('/api/song/like/get', data: {'uid': userId});
-    return ((body['ids'] ?? []) as List).map((id) => '$id').toSet();
+  Future<Set<String>> likedSongIds(String userId) async =>
+      (await likedPlaylistSongs(userId)).ids;
+
+  Future<({Set<String> ids, Map<String, Song> songs})> likedPlaylistSongs(
+    String userId,
+  ) async {
+    final epoch = _epoch;
+    final playlists = await userPlaylists(userId);
+    if (epoch != _epoch) throw const MusicFailure('会话已更改，请重新操作');
+    final playlist = playlists
+        .where(
+          (playlist) =>
+              playlist.isLikedSongs &&
+              !playlist.subscribed &&
+              (playlist.creatorId.isEmpty || playlist.creatorId == userId),
+        )
+        .firstOrNull;
+    if (playlist == null) {
+      return (ids: <String>{}, songs: const <String, Song>{});
+    }
+
+    final playlistId = playlist.id;
+    final raw = await _playlistDetail(playlistId, weapi: true);
+    if (epoch != _epoch) throw const MusicFailure('会话已更改，请重新操作');
+    if (catalogId(raw['id']) != playlistId) {
+      throw const MusicFailure('暂时无法获取喜欢的音乐');
+    }
+    final tracks = _playlistTracks(raw);
+    return (
+      ids: {for (final entry in tracks) entry.id},
+      songs: {
+        for (final entry in tracks)
+          if (entry.track case final track?) entry.id: decodeSong(track),
+      },
+    );
   }
 
   @override

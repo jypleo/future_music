@@ -10,15 +10,16 @@ void main() {
   test(
     'EAPI ciphertext decrypts to the path, compact JSON and matching digest',
     () {
-      const path = '/api/song/like/get';
-      final payload = <String, dynamic>{'uid': '123'};
+      const path = '/api/v3/song/detail';
+      final payload = <String, dynamic>{'c': '[{"id":123}]'};
       final ciphertext = encryptEapi(path, payload);
-      // Fixed independently with Go crypto/aes using the desktop protocol.
+      // Fixed independently with OpenSSL using the desktop protocol.
       expect(
         ciphertext,
-        '50121FC731BE7D2F9D0C7CB4DD74052248B734C591F9703EE2833D7209B55C7E'
-        '62960369DBCC8B11956AEF26CA51E2B41715E37F8F78CF539A845B431D6DA3707'
-        '9B4EE401C024A7DFC7D2C82DC36815B0CE5E1DF46DC1AE808B0DD91004D09FF',
+        '11675D69CF25E0559750EF4BF81ECC680607C372872A3914F346ED123220A487'
+        'D1D3764D2399095F2190002208159F14E7BDFB3B912B36F9EFCC51D8574386F5'
+        '156D118AB32A54FF85D615F6E2986EDE88EB047E6C8B82C16A516D53F80E7F33'
+        '376537B84C426D03ACBD8196A0413800',
       );
       final encrypted = Uint8List.fromList([
         for (var i = 0; i < ciphertext.length; i += 2)
