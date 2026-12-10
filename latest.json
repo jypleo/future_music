@@ -1,30 +1,30 @@
 {
-  "version": "1.1.4",
-  "buildNumber": 21,
-  "publishedAt": "2026-12-10T06:58:40Z",
+  "version": "1.1.5",
+  "buildNumber": 22,
+  "publishedAt": "2026-12-10T09:14:01Z",
   "force": false,
-  "changelog": "1. 验证自动更新流程（v1.1.4 测试版）\n2. 包含 Android 应用内下载校验与直装、iOS 跳转下载能力",
-  "releaseUrl": "https://github.com/jypleo/future_music/releases/tag/v1.1.4",
+  "changelog": "1. 修复网易云“喜欢的音乐”加载方式，改为从本人拥有的喜欢歌单通过 WEAPI 获取并保持原有排序\n2. 优化网易云喜欢歌单查找与歌单曲目去重逻辑",
+  "releaseUrl": "https://github.com/jypleo/future_music/releases/tag/v1.1.5",
   "platforms": {
     "android_arm64": {
-      "url": "https://github.com/jypleo/future_music/releases/download/v1.1.4/FutureMusic-1.1.4-21-arm64-v8a.apk",
-      "sha256": "c76e7d499a4a76107d6c034317d406f0f9a1d3b6b01313d87e50db8333859f44",
-      "size": 25445443
+      "url": "https://github.com/jypleo/future_music/releases/download/v1.1.5/FutureMusic-1.1.5-22-arm64-v8a.apk",
+      "sha256": "fc4f8cd79985502734ba590a921dc55e665b65a64e6c6857521996b6ab2d325d",
+      "size": 25445439
     },
     "android_tv_v7a": {
-      "url": "https://github.com/jypleo/future_music/releases/download/v1.1.4/FutureMusic-1.1.4-21-tv-armeabi-v7a.apk",
-      "sha256": "206e9d7c36dc6afc0347129655acfae563c5fd980fbb5ea2986a582f0b4f5c18",
+      "url": "https://github.com/jypleo/future_music/releases/download/v1.1.5/FutureMusic-1.1.5-22-tv-armeabi-v7a.apk",
+      "sha256": "2583d6c5fefc72fd2eb70f29d2306f0d6834950d4f20e7b056e3916d70003b0f",
       "size": 23121653
     },
     "ios": {
-      "url": "https://github.com/jypleo/future_music/releases/download/v1.1.4/FutureMusic-1.1.4-21-unsigned.ipa",
-      "sha256": "00f86b9a07a00d7345036877059d4174767c71ec87116b8c74ed5822f682069c",
-      "size": 10938802
+      "url": "https://github.com/jypleo/future_music/releases/download/v1.1.5/FutureMusic-1.1.5-22-unsigned.ipa",
+      "sha256": "4f29db6e14800fbab69b2d8a376093951a7b9167dc77274321262ffbb7520d23",
+      "size": 10946595
     },
     "macos": {
-      "url": "https://github.com/jypleo/future_music/releases/download/v1.1.4/FutureMusic-1.1.4-21-macos.zip",
-      "sha256": "c3a64d6c736ffff3b016e71fc1d12fb0e19f342656887742baf989e707e8b017",
-      "size": 24128893
+      "url": "https://github.com/jypleo/future_music/releases/download/v1.1.5/FutureMusic-1.1.5-22-macos.zip",
+      "sha256": "357de4cc1f23ddffb9d001a05509f6e2a3eabdcf685642c5dc44c4247db18447",
+      "size": 24138492
     }
   }
 }

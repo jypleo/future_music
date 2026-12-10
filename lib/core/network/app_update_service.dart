@@ -20,8 +20,8 @@ const updateReleasePageUrl =
     'https://github.com/$updateRepoOwner/$updateRepoName/releases/latest';
 
 /// 编译期默认版本兜底（当平台原生通道不可用时使用，应与 pubspec.yaml 保持一致）。
-const fallbackAppVersion = '1.1.4';
-const fallbackAppBuildNumber = 21;
+const fallbackAppVersion = '1.1.5';
+const fallbackAppBuildNumber = 22;
 
 const _updateChannel = MethodChannel('futuremusic/app_update');
 const _ignoredBuildKey = 'update.ignoredBuild';
